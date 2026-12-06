@@ -10,7 +10,7 @@
 
 - `StarshipConfig` — 仅有 `Default`，需添加 `Clone`（`toml::Table` 已实现 Clone）
 - `DirContents` — 仅有 `Debug`，需添加 `Clone`（内部为 `HashSet`，均可 Clone）
-- `GitRepo` — 包含 `ThreadSafeRepository`；v1.27 起增加了 `Clone` 实现，并显式复制
+- `GitRepo` — 包含 `ThreadSafeRepository`；v1.27 起增加了 `Clone` 实现（v1.28 继续保留），并显式复制
   `trust`、`fs_monitor_value_is_true` 等字段，`state` 在 clone 时置空、缓存命中时再刷新
 - `JJRepo` — 不直接 Clone；session 缓存使用 `Arc<JJRepo>`，其中的
   `OnceLock<Option<CurrentChange>>` 会随 Arc 一起复用
@@ -358,7 +358,7 @@ macOS 使用 `-undefined dynamic_lookup` 达到同等效果。
 | 层级                | 测试目标                                 | 工具                                 |
 | ------------------- | ---------------------------------------- | ------------------------------------ |
 | Rust 单元测试       | `session.rs` 缓存逻辑、`ffi.rs` 导出 | `cargo test`                       |
-| Starship 回归       | 默认构建通过（v1.27.0 + in-process 约 1324 个测试） | `cargo test` (feature off)         |
+| Starship 回归       | 默认构建通过（v1.28.0 + in-process 约 1414 个测试） | `cargo test` (feature off)         |
 | Starship in-process | feature 开启时编译通过且测试通过         | `cargo test --features in-process` |
 | C FFI 冒烟测试      | 通过 dlopen 调用所有 ssp_* 函数          | `gcc` + `dlopen`                 |
 | zsh 集成测试        | 加载模块、渲染 prompt、统计缓存命中      | `zsh -c` 脚本                      |
@@ -554,7 +554,7 @@ macro_rules! ffi_guard_error {
 | --- | --- | --- | --- |
 | `context/mod.rs` `get_shell()` 内 `static SHELL: OnceLock<Shell>` | 缓存 `STARSHIP_SHELL` | 首次 render 后不再读取环境变量 | 单进程单 shell 模型下无问题；若同一进程内 destroy→create 后要切换 shell 类型，必须卸载/重载 dylib。记录为已知限制 |
 | `modules/git_status.rs` `static REPO_STATUS` | 默认路径的全局 repo status 缓存 | `in-process` 且 `context.session = Some` 时完全绕过 | FFI 始终传 session，因此该静态不会跨 session 泄漏 |
-| `print.rs` `static ANSI_REGEX: OnceLock<Regex>` | 固定正则缓存 | 无 session 数据 | 无影响 |
+| `print.rs` / `painted.rs` / `utils/escape.rs` | v1.28 起不再有进程级静态缓存 | 每次 render 新建 | 无影响 |
 | `logger.rs` 的全局 logger | 日志文件句柄 | FFI 库不调用 `logger::init()` | 无影响 |
 | `context/mod.rs` 的 `dir_contents` / `git_repo` `OnceLock` | 每次 `Context` 新建 | 无影响 | 缓存跨 render 由 `SessionState` 承载 |
 | `context/jj_repo.rs` 的 `JJRepo` / `CurrentChange` `OnceLock` | 每次 `Context` 新建 | 无影响 | jj repo 由 session 以 `Arc<JJRepo>` 缓存，TTL/mtime 控制失效 |
@@ -565,16 +565,18 @@ macro_rules! ffi_guard_error {
 - destroy→create 会得到空缓存和归零的统计，功能正确。
 - 唯一需要记录的 shell 状态边界是 `STARSHIP_SHELL` 的进程级缓存；目标环境
   （一个 shell 进程只服务一种 shell）不受影响。
-- 为支持 v1.27 的 Jujutsu 功能和缓存正确性，in-process 分支会修改
+- 为支持 v1.27+ 的 Jujutsu 功能、v1.28 的 reftable/ref 语义和缓存正确性，in-process 分支会修改
   `src/session.rs`、`src/context/mod.rs`（git repo 失效文件、jj repo 缓存）以及
   统计字段；这些修改均受 `in-process` feature 控制。
 
-**缓存新鲜度限制**：`git_status`/`git_metrics` 的失效文件只覆盖
-`.git/index`/`HEAD`/`packed-refs`；新建未跟踪文件、修改已跟踪文件等 worktree
+**缓存新鲜度限制**：`git_status`/`git_metrics` 的失效文件覆盖
+`.git/index`/`HEAD`/`packed-refs`/`config`，以及 reftable 仓库的
+`.git/reftable`/`tables.list`；新建未跟踪文件、修改已跟踪文件等 worktree
 变更不会立即失效，最多滞后 `STARSHIP_NATIVE_TTL_MS`（默认 5000ms）。
-`git_repo` 缓存现在额外监听 `HEAD`/`packed-refs`/`config`/`FETCH_HEAD`/refs，
-因此 checkout/fetch 会立即刷新 branch/remote。`jj_repo` 缓存监听
-`.jj/working_copy` 与 `.jj/repo/op_heads`。
+`git_repo` 缓存监听 `HEAD`/`packed-refs`/`config`/`FETCH_HEAD`/refs，以及
+reftable，因此 checkout/fetch/切换 ref 会立即刷新 branch/remote。`jj_repo`
+缓存监听 `.jj/working_copy` 与 `.jj/repo/op_heads`。v1.28 的
+`git_status` ahead/behind 计算（含 reftable 路径）复用同一套失效逻辑。
 
 ## 10. Fork/Unload 回归测试
 

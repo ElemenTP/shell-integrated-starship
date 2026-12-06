@@ -3,6 +3,8 @@
 将 [Starship](https://starship.rs) prompt 编译为 Shell 原生动态库，实现进程内 prompt 渲染，
 消除每条命令启动新进程的开销，并利用跨渲染缓存大幅减少重复的 git 状态检测等操作。
 
+当前内嵌上游 **Starship v1.28.0**（具体 commit pin 见 `CMakeLists.txt` 的 `STARSHIP_GIT_TAG`）。
+
 ## 工作原理
 
 ```
@@ -41,8 +43,9 @@ cmake --build build --config Release
 ```
 
 `AUTO` 会从 GitHub clone **固定的 commit**（`STARSHIP_GIT_TAG`），而不是移动中的
-`in-process` 分支，所以构建可复现；rebase 分支后需要把 pin 更新到新的 tip
-（本地源码树的 commit 与 pin 不一致时 CMake 只给出 warning，方便开发）。
+`in-process` 分支，所以构建可复现；rebase 分支后需要把 pin 更新到新的 tip，
+并确保该 commit 已推送到 `ElemenTP/starship`，否则 `AUTO` 构建找不到它。
+本地源码树的 commit 与 pin 不一致时 CMake 只给出 warning，方便开发。
 FFI 的上报版本由 `rust_src/build.rs` 从 Starship 源码树的 `Cargo.toml` 读取
 （CMake 也会以 `STARSHIP_VERSION` 传入，可用 `-DSTARSHIP_VERSION=` 覆盖），
 `ssp_version()` 返回的是**上游 Starship 版本**，不是 wrapper 自己的 crate 版本。

@@ -192,8 +192,9 @@ shell-integrated-starship/
 配置时自动处理依赖：
 
 1. **Starship 源码**：`STARSHIP_SOURCE=AUTO`（默认）从 GitHub clone `in-process` 分支的
-   **固定 commit**（`STARSHIP_GIT_TAG`），保证构建可复现；rebase 后需要 bump pin。
-   本地源码路径不参与 pin 校验，HEAD 与 pin 不一致时只 warning。
+   **固定 commit**（`STARSHIP_GIT_TAG`），保证构建可复现；rebase 后需要 bump pin，
+   并确保该 commit 已推送到 `ElemenTP/starship`。本地源码路径不参与 pin 校验，
+   HEAD 与 pin 不一致时只 warning。
 2. **Starship 版本**：从 `${STARSHIP_SRC_DIR}/Cargo.toml` 读取 `version = "x.y.z"`，
    通过 `-DSTARSHIP_VERSION=` 可覆盖；`rust_src/build.rs` 将其注入 `ssp_version()`，
    因此该函数返回嵌入的上游 Starship 版本，而不是 wrapper crate 的 0.1.0。
@@ -223,7 +224,8 @@ CMake 选项：
 | 选项                  | 默认值    | 说明                                                |
 | --------------------- | --------- | --------------------------------------------------- |
 | `STARSHIP_SOURCE`   | `AUTO`  | Starship 源码：`AUTO` 从 GitHub 拉取 `STARSHIP_GIT_TAG`，或本地路径 |
-| `STARSHIP_GIT_TAG`  | `3116a1e7…`（当前 in-process tip） | `STARSHIP_SOURCE=AUTO` 时钉住的 Starship commit |
+| `STARSHIP_GIT_TAG`  | `a0de3607…`（当前 in-process tip） | `STARSHIP_SOURCE=AUTO` 时钉住的 Starship commit |
+| `STARSHIP_GIT_TAG_OVERRIDE` | 空 | 一次性覆盖 `STARSHIP_GIT_TAG`，不修改 CMakeLists |
 | `STARSHIP_VERSION`  | 空（自动） | FFI 上报的 Starship 版本；空则从源码树的 `Cargo.toml` 派生 |
 | `ZSH_SOURCE`        | `AUTO`  | zsh 源码：`AUTO` 下载 zsh 5.9.2，或已配置的源码树 |
 | `ZSH_VERSION`       | `5.9.2` | 下载 zsh 的版本                                     |

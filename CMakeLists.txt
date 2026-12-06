@@ -24,9 +24,9 @@ set(STARSHIP_SOURCE "AUTO" CACHE STRING
 # The in-process feature is developed on a branch, so pin the commit (not the
 # moving branch) to keep AUTO builds reproducible. This is a normal variable
 # (not a cache entry) so bumping it here also takes effect in an existing build
-# directory; use -DATUIN_GIT_TAG_OVERRIDE for a one-off pin. A local
+# directory; use -DSTARSHIP_GIT_TAG_OVERRIDE for a one-off pin. A local
 # STARSHIP_SOURCE checkout that differs only gets a warning.
-set(STARSHIP_GIT_TAG "3116a1e70f4b503177bba1e99f992e05d4e93d91")
+set(STARSHIP_GIT_TAG "a0de36070fd1345debef719635878da7507d015e")
 set(STARSHIP_GIT_TAG_OVERRIDE "" CACHE STRING
     "Override STARSHIP_GIT_TAG (Starship commit/tag fetched when STARSHIP_SOURCE=AUTO)")
 if(STARSHIP_GIT_TAG_OVERRIDE)
