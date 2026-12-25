@@ -170,7 +170,7 @@ zsh 可加载模块需要 `zsh.mdh`（由 `mkmakemod.sh` 从 `zsh.mdd` 生成）
 
 ```bash
 # 1. 配置 zsh 源码树
-cd zsh-5.9.2 && ./configure --disable-gdbm --disable-pcre
+cd zsh-5.9.3 && ./configure --disable-gdbm --disable-pcre
 
 # 2. 生成 Makemod 和 mdh 文件
 top_srcdir="$PWD" bash Src/mkmakemod.sh Src Makemod
@@ -201,7 +201,7 @@ zsh 模块的六个入口点（`setup_`、`features_`、`enables_`、`boot_`、`
 
 ### 3.4 符号可见性
 
-本机（Arch Linux，zsh 5.9.2）使用短符号名（`SHORTBOOTNAMES=yes`）——导出 `boot_` 即可。
+本机（Arch Linux，zsh 5.9.3）使用短符号名（`SHORTBOOTNAMES=yes`）——导出 `boot_` 即可。
 部分平台的 zsh 需要长名称（如 `boot_starship_native`）。
 
 验证方法：
@@ -274,7 +274,7 @@ dotnet 输出目录拷贝到陈旧的 `.so`/`.dylib`。
 CMake 配置时自动处理两个关键依赖：
 
 - **Starship 源码**：`STARSHIP_SOURCE=AUTO` 时通过 `FetchContent` 从 GitHub clone
-- **zsh 源码**：`ZSH_SOURCE=AUTO` 时从 SourceForge 下载 zsh 5.9.2 并自动
+- **zsh 源码**：`ZSH_SOURCE=AUTO` 时从 SourceForge 下载 zsh 5.9.3 并自动
   `./configure --disable-gdbm --disable-pcre` + `mkmakemod.sh` + `make -f Makemod zsh.mdh`
 
 两者都可通过 CMake 变量切换为本地路径。
@@ -350,6 +350,11 @@ macOS 使用 `-undefined dynamic_lookup` 达到同等效果。
   `cargo update --manifest-path rust_src/Cargo.toml`（或按需 `-p <crate>`）。
   这个坑 debug 构建不一定暴露，因为 `in-process` 构建使用
   `default-features = false`，与 upstream 默认 feature 集不同。
+- **版本号注意**：当前 pin 的 `in-process` 变基在 `main` 上（包含 v1.28.1 之后
+  的修复），但 `main` 的 `Cargo.toml` 仍是 `1.28.0`；v1.28.1 release tag 在
+  `v1-main` 分支上。`ssp_version()` 按设计报告 `Cargo.toml` 的版本，因此当前为
+  `1.28.0`。若确实需要报告 `1.28.1`，可显式传入 `-DSTARSHIP_VERSION=1.28.1`，
+  但那会覆盖自动派生值。
 
 ## 6. 测试策略
 
@@ -358,7 +363,7 @@ macOS 使用 `-undefined dynamic_lookup` 达到同等效果。
 | 层级                | 测试目标                                 | 工具                                 |
 | ------------------- | ---------------------------------------- | ------------------------------------ |
 | Rust 单元测试       | `session.rs` 缓存逻辑、`ffi.rs` 导出 | `cargo test`                       |
-| Starship 回归       | 默认构建通过（v1.28.0 + in-process 约 1414 个测试） | `cargo test` (feature off)         |
+| Starship 回归       | 默认构建通过（v1.28.0+ + in-process 约 1446 个测试） | `cargo test` (feature off)         |
 | Starship in-process | feature 开启时编译通过且测试通过         | `cargo test --features in-process` |
 | C FFI 冒烟测试      | 通过 dlopen 调用所有 ssp_* 函数          | `gcc` + `dlopen`                 |
 | zsh 集成测试        | 加载模块、渲染 prompt、统计缓存命中      | `zsh -c` 脚本                      |
@@ -366,7 +371,7 @@ macOS 使用 `-undefined dynamic_lookup` 达到同等效果。
 
 ### 测试环境注意
 
-- zsh 测试需要 `zsh-5.9.2/Src/` 已运行过 `make -f Makemod` 生成头文件
+- zsh 测试需要 `zsh-5.9.3/Src/` 已运行过 `make -f Makemod` 生成头文件
 - pwsh 测试需要 `libstarship_ffi.so` 与 `StarshipNative.dll` 在同一目录
 - C 冒烟测试使用 `dlopen` 动态加载，不依赖链接器路径
 - CMake 的 `test-zsh` / `test-pwsh` 会传入 `STARSHIP_VERSION`，测试据此断言
@@ -565,9 +570,10 @@ macro_rules! ffi_guard_error {
 - destroy→create 会得到空缓存和归零的统计，功能正确。
 - 唯一需要记录的 shell 状态边界是 `STARSHIP_SHELL` 的进程级缓存；目标环境
   （一个 shell 进程只服务一种 shell）不受影响。
-- 为支持 v1.27+ 的 Jujutsu 功能、v1.28 的 reftable/ref 语义和缓存正确性，in-process 分支会修改
-  `src/session.rs`、`src/context/mod.rs`（git repo 失效文件、jj repo 缓存）以及
-  统计字段；这些修改均受 `in-process` feature 控制。
+- 为支持 v1.27+ 的 Jujutsu 功能、v1.28+v1.28.1 的 reftable/ref 语义、`git_metrics`
+  `mode` 和缓存正确性，in-process 分支会修改 `src/session.rs`、`src/context/mod.rs`
+  （git repo 失效文件、jj repo 缓存、`utils::which` 接入）以及统计字段；这些修改
+  均受 `in-process` feature 控制。
 
 **缓存新鲜度限制**：`git_status`/`git_metrics` 的失效文件覆盖
 `.git/index`/`HEAD`/`packed-refs`/`config`，以及 reftable 仓库的
@@ -576,7 +582,10 @@ macro_rules! ffi_guard_error {
 `git_repo` 缓存监听 `HEAD`/`packed-refs`/`config`/`FETCH_HEAD`/refs，以及
 reftable，因此 checkout/fetch/切换 ref 会立即刷新 branch/remote。`jj_repo`
 缓存监听 `.jj/working_copy` 与 `.jj/repo/op_heads`。v1.28 的
-`git_status` ahead/behind 计算（含 reftable 路径）复用同一套失效逻辑。
+`git_status` ahead/behind 计算（含 reftable 路径）复用同一套失效逻辑；
+上游 main（v1.28.1 之后）的 `git_metrics` 新增 `mode = "all"/"unstaged"` 和
+`ignore_submodules`，session 缓存把 `mode`/`ignore_submodules`/
+`use_git_executable` 一并作为 key，切换配置后会重新计算而不是复用旧行数。
 
 ## 10. Fork/Unload 回归测试
 

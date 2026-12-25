@@ -3,7 +3,7 @@
 将 [Starship](https://starship.rs) prompt 编译为 Shell 原生动态库，实现进程内 prompt 渲染，
 消除每条命令启动新进程的开销，并利用跨渲染缓存大幅减少重复的 git 状态检测等操作。
 
-当前内嵌上游 **Starship v1.28.0**（具体 commit pin 见 `CMakeLists.txt` 的 `STARSHIP_GIT_TAG`）。
+当前内嵌上游 **Starship main（Cargo.toml 版本 1.28.0，含 v1.28.1 之后的修复）**（具体 commit pin 见 `CMakeLists.txt` 的 `STARSHIP_GIT_TAG`）。
 
 ## 工作原理
 
@@ -86,8 +86,8 @@ sudo cmake --install build --config Release --prefix /usr/local
 | `STARSHIP_SOURCE`   | `AUTO`  | Starship 源码：`AUTO` 从 GitHub 拉取 `STARSHIP_GIT_TAG`，或本地路径 |
 | `STARSHIP_GIT_TAG_OVERRIDE` | 空 | 覆盖 `CMakeLists.txt` 里钉住的 Starship commit（`STARSHIP_SOURCE=AUTO` 时；也可以写 branch/tag）；不设置就用文件里的 pin |
 | `STARSHIP_VERSION`  | 空（自动） | FFI 上报的 Starship 版本；空则从源码树的 `Cargo.toml` 派生 |
-| `ZSH_SOURCE`        | `AUTO`  | zsh 源码：`AUTO` 下载 zsh 5.9.2，或已配置的源码树路径 |
-| `ZSH_VERSION`       | `5.9.2` | 下载 zsh 的版本（ZSH_SOURCE=AUTO 时）                   |
+| `ZSH_SOURCE`        | `AUTO`  | zsh 源码：`AUTO` 下载 zsh 5.9.3，或已配置的源码树路径 |
+| `ZSH_VERSION`       | `5.9.3` | 下载 zsh 的版本（ZSH_SOURCE=AUTO 时）                   |
 | `BUILD_ZSH_MODULE`  | `ON`    | 构建 zsh 可加载模块                                     |
 | `BUILD_PWSH_MODULE` | `ON`    | 构建 PowerShell 二进制模块                              |
 | `BUILD_TESTS`       | `ON`    | 构建测试目标                                            |

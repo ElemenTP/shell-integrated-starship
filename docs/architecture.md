@@ -198,7 +198,7 @@ shell-integrated-starship/
 2. **Starship 版本**：从 `${STARSHIP_SRC_DIR}/Cargo.toml` 读取 `version = "x.y.z"`，
    通过 `-DSTARSHIP_VERSION=` 可覆盖；`rust_src/build.rs` 将其注入 `ssp_version()`，
    因此该函数返回嵌入的上游 Starship 版本，而不是 wrapper crate 的 0.1.0。
-3. **zsh 源码**：`ZSH_SOURCE=AUTO`（默认）下载 zsh 5.9.2 并自动 `./configure` + 生成头文件
+3. **zsh 源码**：`ZSH_SOURCE=AUTO`（默认）下载 zsh 5.9.3 并自动 `./configure` + 生成头文件
 
 ```bash
 # 一键构建（自动下载依赖）
@@ -224,11 +224,11 @@ CMake 选项：
 | 选项                  | 默认值    | 说明                                                |
 | --------------------- | --------- | --------------------------------------------------- |
 | `STARSHIP_SOURCE`   | `AUTO`  | Starship 源码：`AUTO` 从 GitHub 拉取 `STARSHIP_GIT_TAG`，或本地路径 |
-| `STARSHIP_GIT_TAG`  | `a0de3607…`（当前 in-process tip） | `STARSHIP_SOURCE=AUTO` 时钉住的 Starship commit |
+| `STARSHIP_GIT_TAG`  | `db1370f6…`（当前 in-process tip） | `STARSHIP_SOURCE=AUTO` 时钉住的 Starship commit |
 | `STARSHIP_GIT_TAG_OVERRIDE` | 空 | 一次性覆盖 `STARSHIP_GIT_TAG`，不修改 CMakeLists |
 | `STARSHIP_VERSION`  | 空（自动） | FFI 上报的 Starship 版本；空则从源码树的 `Cargo.toml` 派生 |
-| `ZSH_SOURCE`        | `AUTO`  | zsh 源码：`AUTO` 下载 zsh 5.9.2，或已配置的源码树 |
-| `ZSH_VERSION`       | `5.9.2` | 下载 zsh 的版本                                     |
+| `ZSH_SOURCE`        | `AUTO`  | zsh 源码：`AUTO` 下载 zsh 5.9.3，或已配置的源码树 |
+| `ZSH_VERSION`       | `5.9.3` | 下载 zsh 的版本                                     |
 | `BUILD_ZSH_MODULE`  | `ON`    | 构建 zsh 可加载模块                                 |
 | `BUILD_PWSH_MODULE` | `ON`    | 构建 PowerShell 二进制模块                          |
 | `BUILD_TESTS`       | `ON`    | 构建测试目标                                        |

@@ -26,7 +26,7 @@ set(STARSHIP_SOURCE "AUTO" CACHE STRING
 # (not a cache entry) so bumping it here also takes effect in an existing build
 # directory; use -DSTARSHIP_GIT_TAG_OVERRIDE for a one-off pin. A local
 # STARSHIP_SOURCE checkout that differs only gets a warning.
-set(STARSHIP_GIT_TAG "a0de36070fd1345debef719635878da7507d015e")
+set(STARSHIP_GIT_TAG "db1370f630a2260e89093d3ad0483cf41fce2f1e")
 set(STARSHIP_GIT_TAG_OVERRIDE "" CACHE STRING
     "Override STARSHIP_GIT_TAG (Starship commit/tag fetched when STARSHIP_SOURCE=AUTO)")
 if(STARSHIP_GIT_TAG_OVERRIDE)
@@ -35,10 +35,10 @@ endif()
 # The Starship version the FFI reports. Empty = derive it from the checkout.
 set(STARSHIP_VERSION "" CACHE STRING
     "Starship version embedded in the FFI (empty: derive from STARSHIP_SRC_DIR/Cargo.toml)")
-# zsh source: "AUTO" (download zsh 5.9.2) or a local path to configured tree.
+# zsh source: "AUTO" (download zsh 5.9.3) or a local path to configured tree.
 set(ZSH_SOURCE "AUTO" CACHE STRING
-    "zsh source: 'AUTO' to download zsh 5.9.2, or path to configured source tree")
-set(ZSH_VERSION "5.9.2" CACHE STRING "zsh version to download (when ZSH_SOURCE=AUTO)")
+    "zsh source: 'AUTO' to download zsh 5.9.3, or path to configured source tree")
+set(ZSH_VERSION "5.9.3" CACHE STRING "zsh version to download (when ZSH_SOURCE=AUTO)")
 
 include(FetchContent)
 
@@ -138,7 +138,7 @@ if(BUILD_ZSH_MODULE)
         # Official zsh distribution tarball (includes pre-generated configure).
         FetchContent_Declare(zsh-src
             URL "https://sourceforge.net/projects/zsh/files/zsh/${ZSH_VERSION}/zsh-${ZSH_VERSION}.tar.xz/download"
-            URL_HASH SHA256=36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81
+            URL_HASH SHA256=460a07591097aab196da8befad6941e9495bd8412d1470e2fc3fac6b74d40c26
         )
         FetchContent_MakeAvailable(zsh-src)
         set(ZSH_SRC_DIR "${zsh-src_SOURCE_DIR}")
